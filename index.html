@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expect the unexpected !!</title>
+
+<!--
+  ============================================================
+  HOW TO CUSTOMIZE THIS PAGE
+  ============================================================
+  1. Set your launch date/time  -> search for "TARGET_DATE" below.
+     Format: 'YYYY-MM-DDTHH:MM:SS' followed by a timezone offset,
+     e.g. '2026-09-01T09:00:00+05:30' for 9:00 AM IST.
+     If you leave off the offset, it uses the visitor's own timezone.
+
+  2. Replace the placeholder copy -> search for "EDIT:" comments.
+
+  3. Host it anywhere static: GitHub Pages, Netlify, Vercel, or
+     just open the file directly in a browser.
+
+  NOTE ON SECURITY: this lock is client-side (JavaScript checking
+  the visitor's clock). It's great for a coming-soon page, but a
+  determined visitor could view source or change their system
+  clock to see the content early. If you need a hard guarantee
+  nobody sees it early, the real content should also be withheld
+  server-side until launch.
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0B0E14;
+    --surface: #151A24;
+    --line: #262D3D;
+    --text: #EDEFF4;
+    --muted: #8B93A7;
+    --accent: #F2B84B;
+    --accent-dim: #7A6230;
+    --live: #4EF2C1;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0; min-height:100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body{
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0);
+    background-size: 28px 28px;
+  }
+
+  .screen{
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+  }
+
+  .hidden{ display: none !important; }
+
+  /* ---------- shared bits ---------- */
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .eyebrow .dot{
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .hairline{
+    width: 64px; height: 1px;
+    background: var(--line);
+    margin: 28px auto;
+  }
+
+  /* ---------- waiting page ---------- */
+  .waiting-card{
+    width: 100%;
+    max-width: 620px;
+    text-align: center;
+  }
+
+  .wordmark-small{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 34px;
+  }
+
+  .wordmark-small span{ color: var(--text); }
+
+  .clock{
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+    perspective: 600px;
+    flex-wrap: wrap;
+  }
+
+  .unit{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .unit-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    margin-top: 12px;
+    text-transform: uppercase;
+  }
+
+  .digit-pair{ display: flex; gap: 4px; }
+
+  .flip-digit{
+    position: relative;
+    width: 46px;
+    height: 66px;
+    perspective: 300px;
+  }
+
+  .flip-inner{
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.6,.1,.35,1);
+  }
+
+  .flip-inner.flipped{ transform: rotateX(-180deg); }
+
+  .flip-face{
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    backface-visibility: hidden;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+  }
+
+  .flip-face::after{
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 1px;
+    background: rgba(0,0,0,0.45);
+  }
+
+  .flip-face.back{ transform: rotateX(180deg); }
+
+  .colon{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    color: var(--line);
+    align-self: center;
+    margin-top: -10px;
+  }
+
+  .tz-note{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 30px;
+  }
+
+  .tz-note b{ color: var(--text); font-weight: 500; }
+
+  /* ---------- revealed page ---------- */
+  .reveal-card{
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
+  }
+
+  .live-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--live);
+    border: 1px solid rgba(78, 242, 193, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 30px;
+  }
+
+  .live-dot{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--live);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse{
+    0%, 100% { box-shadow: 0 0 0 0 rgba(78,242,193,0.5); }
+    50% { box-shadow: 0 0 0 6px rgba(78,242,193,0); }
+  }
+
+  .product-name{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(40px, 8vw, 68px);
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+  }
+
+  .tagline{
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 auto 36px;
+  }
+
+  .cta{
+    display: inline-block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: #0B0E14;
+    background: var(--accent);
+    padding: 14px 32px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cta:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(242, 184, 75, 0.25);
+  }
+
+  .fade-in{
+    animation: fadeIn 0.6s ease both;
+  }
+
+  @keyframes fadeIn{
+    from{ opacity: 0; transform: translateY(8px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .flip-inner{ transition: none; }
+    .live-dot{ animation: none; }
+    .fade-in{ animation: none; }
+  }
+
+  @media (max-width: 480px){
+    .flip-digit{ width: 38px; height: 56px; }
+    .flip-face{ font-size: 26px; }
+    .clock{ gap: 8px; }
+    .digit-pair{ gap: 3px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= WAITING SCREEN ================= -->
+  <div id="waiting-screen" class="screen">
+    <div class="waiting-card">
+      <p class="eyebrow"><span class="dot"></span>Wait for the suprise princess</p>
+      <!-- EDIT: your product/brand name -->
+      <p class="wordmark-small">Something which you will love for sureee....</span></p>
+
+      <div class="clock">
+        <div class="unit">
+          <div class="digit-pair" id="days-group"></div>
+          <div class="unit-label">Days</div>
+        </div>
+        <div class="colon">:</div>
+        <div class="unit">
+          <div class="digit-pair" id="hours-group"></div>
+          <div class="unit-label">Hours</div>
+        </div>
+        <div class="colon">:</div>
+        <div class="unit">
+          <div class="digit-pair" id="minutes-group"></div>
+          <div class="unit-label">Minutes</div>
+        </div>
+        <div class="colon">:</div>
+        <div class="unit">
+          <div class="digit-pair" id="seconds-group"></div>
+          <div class="unit-label">Seconds</div>
+        </div>
+      </div>
+
+      <div class="hairline"></div>
+      <p class="tz-note">Opens on <b id="target-readable">—</b><br>(shown in your local time)</p>
+    </div>
+  </div>
+
+  <!-- ================= REVEALED SCREEN ================= -->
+  <div id="revealed-screen" class="screen hidden">
+    <div class="reveal-card fade-in">
+      <div class="live-badge"><span class="live-dot"></span> Now live</div>
+      <!-- EDIT: your real product name -->
+      <h1 class="product-name">Your Product</h1>
+      <!-- EDIT: your real tagline -->
+      <p class="tagline">Replace this line with one sentence that says what it does and who it's for.</p>
+      <!-- EDIT: point this at your real link -->
+      <a class="cta" href="#">Get started</a>
+    </div>
+  </div>
+
+<script>
+  // ============================================================
+  // SET YOUR LAUNCH DATE & TIME HERE
+  // Format: 'YYYY-MM-DDTHH:MM:SS+HH:MM'  (include the +HH:MM offset
+  // to lock the moment to a specific timezone, e.g. +05:30 for IST)
+  // ============================================================
+  const TARGET_DATE = '2026-08-01T00:01:00+05:30'; // <-- EDIT THIS
+
+  const target = new Date(TARGET_DATE);
+
+  const waitingScreen  = document.getElementById('waiting-screen');
+  const revealedScreen = document.getElementById('revealed-screen');
+
+  document.getElementById('target-readable').textContent =
+    target.toLocaleString(undefined, {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+
+  // ---- build flip-digit units for each 2-digit group ----
+  function buildDigitPair(containerId){
+    const container = document.getElementById(containerId);
+    const digits = [];
+    for(let i=0;i<2;i++){
+      const wrap = document.createElement('div');
+      wrap.className = 'flip-digit';
+      wrap.innerHTML =
+        '<div class="flip-inner">' +
+          '<div class="flip-face front">0</div>' +
+          '<div class="flip-face back">0</div>' +
+        '</div>';
+      container.appendChild(wrap);
+      digits.push({
+        inner: wrap.querySelector('.flip-inner'),
+        front: wrap.querySelector('.front'),
+        back: wrap.querySelector('.back'),
+        current: null
+      });
+    }
+    return digits;
+  }
+
+  const dayDigits    = buildDigitPair('days-group');
+  const hourDigits    = buildDigitPair('hours-group');
+  const minuteDigits  = buildDigitPair('minutes-group');
+  const secondDigits  = buildDigitPair('seconds-group');
+
+  function setDigit(digitObj, value){
+    if(digitObj.current === value) return;
+    if(digitObj.current === null){
+      digitObj.front.textContent = value;
+      digitObj.back.textContent = value;
+      digitObj.current = value;
+      return;
+    }
+    digitObj.back.textContent = value;
+    digitObj.inner.classList.add('flipped');
+    setTimeout(() => {
+      digitObj.inner.style.transition = 'none';
+      digitObj.inner.classList.remove('flipped');
+      // force reflow so the next flip animates again
+      void digitObj.inner.offsetHeight;
+      digitObj.inner.style.transition = '';
+      digitObj.front.textContent = value;
+      digitObj.current = value;
+    }, 550);
+  }
+
+  function setPair(pair, num){
+    const str = String(Math.max(0, num)).padStart(2, '0').slice(-2);
+    setDigit(pair[0], str[0]);
+    setDigit(pair[1], str[1]);
+  }
+
+  function reveal(){
+    waitingScreen.classList.add('hidden');
+    revealedScreen.classList.remove('hidden');
+    clearInterval(tickInterval);
+  }
+
+  function tick(){
+    const now = new Date();
+    const diff = target - now;
+
+    if(diff <= 0){
+      reveal();
+      return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days    = Math.floor(totalSeconds / 86400);
+    const hours   = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    setPair(dayDigits, days);
+    setPair(hourDigits, hours);
+    setPair(minuteDigits, minutes);
+    setPair(secondDigits, seconds);
+  }
+
+  // initial check: if the target already passed, skip the countdown entirely
+  if(new Date() >= target){
+    reveal();
+  } else {
+    tick();
+    var tickInterval = setInterval(tick, 1000);
+  }
+</script>
+</body>
+</html>
